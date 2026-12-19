@@ -2,25 +2,29 @@
 
 **EventBridge: Learning Event-Interval Correspondence for Multimodal Video Grounding**
 
-This repository implements **Event-referenced Comparative Refinement (ECR)**.
-Given a query, frozen video features and an initial interval, ECR predicts how
-to move each endpoint. Both decisions take effect in a single update.
+EventBridge combines **Annotation-Compatible Inverse Supervision (ACIS)**
+for the video locator with **Event-referenced Comparative Refinement (ECR)**
+for the interval endpoints.
+
+| Component | What it does | Entry point |
+| --- | --- | --- |
+| [ACIS](docs/acis.md) | Continues a supervised Qwen3-VL language LoRA using localization and inverse questions | [Train the locator adapter](server_patch/train/train_qwen3_acis.py) |
+| [ECR](#train-the-refiner) | Refines both endpoints in one update from frozen features and an initial interval | [Train the refiner](server_patch/train/train_qwen3_c2b.py) |
 
 ## Scope
 
-The release includes the [model](server_patch/train/qwen3_c2b_model.py),
-[trainer](server_patch/train/train_qwen3_c2b.py), single- and multi-window
-evaluation, cache preparation, and paired analysis. The source retains the
-class name `Core2Boundary` and the checkpoint name `core2boundary.pt`.
+The [ACIS guide](docs/acis.md) includes the fit data format, budget checks,
+training commands, matched controls and adapter loading. The sections below
+cover the [ECR model](server_patch/train/qwen3_c2b_model.py), cache preparation,
+single- and multi-window evaluation, and paired analysis. The refiner retains
+the class name `Core2Boundary` and the checkpoint name `core2boundary.pt`.
 
-Parts of the training loop, including the paired endpoint loss and development
-set selection, were reimplemented from the paper for this release. The tests
-exercise the pipeline on synthetic inputs. Benchmark scores have not been
-reproduced with this release. Supply your own frozen locator predictions and
-features. Locator training, ACIS adaptation, benchmark data, and pretrained
-weights are outside this release.
+The ACIS trainer and parts of ECR training were reimplemented from the paper.
+The tests use synthetic inputs. Full benchmark scores have not been reproduced
+with this release. Initial locator SFT, training splits, video data, features,
+predictions and pretrained weights are outside the release.
 
-## Quick start
+## ECR quick start
 
 Run from the repository root in a Python environment with PyTorch.
 For GPU training, install a PyTorch build compatible with your CUDA runtime
